@@ -1,16 +1,29 @@
-import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import React, { useContext, useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { EventContext } from "../context/EventContext";
 
 const RegisterScreen = ({ navigation }) => {
+  const { register } = useContext(EventContext);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const handleRegister = () => {
-    // temporary navigation
-    navigation.navigate("HomeTabs");
+  const handleRegister = async () => {
+    if (!name.trim() || !email.trim() || !password.trim() || !confirmPassword.trim()) {
+      return Alert.alert("Error", "All fields are required");
+    }
+    if (password !== confirmPassword) {
+      return Alert.alert("Error", "Passwords do not match");
+    }
+
+    const result = await register(name.trim(), email.trim(), password, "", "");
+    if (result.success) {
+      navigation.reset({ index: 0, routes: [{ name: "HomeTabs" }] });
+    } else {
+      Alert.alert("Registration failed", result.error);
+    }
   };
 
   return (
@@ -68,7 +81,8 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     paddingHorizontal: 30,
-    backgroundColor: "#f5f5f5"
+    backgroundColor: "#e7e1ac"
+    //"#e7e1ac"
   },
 
   title: {

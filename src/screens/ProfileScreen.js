@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -13,20 +13,28 @@ import {
 import { EventContext } from "../context/EventContext";
 
 const ProfileScreen = ({ navigation }) => {
-  const { events, user, updateProfile } = useContext(EventContext);
+  const { events, user, updateProfile, logout } = useContext(EventContext);
   const [isEditing, setIsEditing] = useState(false);
   const [editedUser, setEditedUser] = useState({ ...user });
 
   const userEvents = events.filter((e) => e.going);
 
-  const handleSaveProfile = () => {
+  useEffect(() => {
+    setEditedUser({ ...user });
+  }, [user]);
+
+  const handleSaveProfile = async () => {
     if (!editedUser.username.trim() || !editedUser.location.trim()) {
       Alert.alert("Error", "All fields are required");
       return;
     }
-    updateProfile(editedUser);
-    setIsEditing(false);
-    Alert.alert("Success", "Profile updated successfully");
+    const result = await updateProfile(editedUser);
+    if (result.success) {
+      setIsEditing(false);
+      Alert.alert("Success", "Profile updated successfully");
+    } else {
+      Alert.alert("Error", result.error);
+    }
   };
 
   const renderEventItem = ({ item }) => (
@@ -168,7 +176,10 @@ const ProfileScreen = ({ navigation }) => {
       </View>
 
       {/* Logout */}
-      <TouchableOpacity style={styles.logoutButton}>
+      <TouchableOpacity style={styles.logoutButton} onPress={() => {
+        logout();
+        navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+      }}>
         <Text style={styles.logoutButtonText}>Logout</Text>
       </TouchableOpacity>
 

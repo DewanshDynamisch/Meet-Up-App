@@ -1,14 +1,28 @@
-import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import React, { useContext, useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { EventContext } from "../context/EventContext";
 
 const LoginScreen = ({ navigation }) => {
-
+  const { login } = useContext(EventContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = () => {
-    // For now just navigate
-    navigation.navigate("HomeTabs");
+  const handleLogin = async () => {
+    if (!email.trim() || !password.trim()) {
+      return Alert.alert("Error", "Email and password are required");
+    }
+    const result = await login(email.trim(), password.trim());
+    // if (result.success) {
+    //   navigation.reset({ index: 0, routes: [{ name: "HomeTabs" }] });
+    // } else {
+    //   Alert.alert("Login failed", result.error);
+    // }
+    if(result.success){
+     
+    } else {
+      Alert.alert("Login failed", result.error);    
+
+    }
   };
 
   return (
@@ -51,7 +65,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     paddingHorizontal: 30,
-    backgroundColor: "#f5f5f5"
+    backgroundColor: "#e7e1ac"
   },
 
   title: {

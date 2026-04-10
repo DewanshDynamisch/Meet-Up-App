@@ -7,27 +7,100 @@ import {
   StyleSheet,
   Alert,
   ScrollView,
+  Image,
+  Platform,
 } from "react-native";
 import { useContext } from "react";
 import { EventContext } from "../context/EventContext";
+import {launchImageLibrary} from 'react-native-image-picker';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 
 const CreateEventScreen = ({ navigation }) => {
   const { addEvent } = useContext(EventContext);
 
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [description, setDescription] = useState("");
   const [organizer, setOrganizer] = useState("");
   const [category, setCategory] = useState("Technology");
   const [price, setPrice] = useState("Free");
   const [duration, setDuration] = useState("2 hours");
   const [capacity, setCapacity] = useState("100");
+  const [selectedImage, setSelectedImage] = useState(null);
 
   const categories = ["Technology", "Networking", "Education", "Sports", "Arts", "Other"];
 
+  const selectImage = () => {
+    const options = {
+      mediaType: 'photo',
+      includeBase64: false,
+      maxHeight: 2000,
+      maxWidth: 2000,
+    };
+
+    launchImageLibrary(options, (response) => {
+      if (response.didCancel) {
+        console.log('User cancelled image picker');
+      } else if (response.errorMessage) {
+        console.log('ImagePicker Error: ', response.errorMessage);
+        Alert.alert('Error', 'Failed to select image');
+      } else if (response.assets && response.assets[0]) {
+        const source = { uri: response.assets[0].uri };
+        setSelectedImage(source);
+      }
+    });
+  };
+
+  const removeImage = () => {
+    setSelectedImage(null);
+  };
+  
+  const onDateChange = (event, selectedDate) => {
+  if (Platform.OS === 'android') {
+    if (event.type === 'dismissed') {
+      setShowDatePicker(false);
+      return;
+    }
+
+    if (event.type === 'set') {
+      const currentDate = selectedDate || date;
+      setDate(currentDate);
+      setShowDatePicker(false);
+    }
+  } else {
+    const currentDate = selectedDate || date;
+    setDate(currentDate);
+  }
+};
+
+  const showDatepicker = () => {
+  if (Platform.OS === 'android') {
+    DateTimePickerAndroid.open({
+      value: date,
+      mode: 'datetime',
+      is24Hour: true,
+      minimumDate: new Date(),
+      onChange: onDateChange,
+    });
+  } else {
+    setShowDatePicker(true);
+  }
+};
+  const formatDate = (date) => {
+    return date.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  };
+
   const handleCreateEvent = () => {
-    if (!title || !location || !date || !description || !organizer) {
+    if (!title || !location || !description || !organizer) {
       Alert.alert("Error", "Please fill all required fields (marked with *)");
       return;
     }
@@ -36,7 +109,7 @@ const CreateEventScreen = ({ navigation }) => {
       id: Date.now().toString(),
       title: title,
       location: location,
-      date: date,
+      date: formatDate(date),
       description: description,
       organizer: organizer,
       category: category,
@@ -45,7 +118,7 @@ const CreateEventScreen = ({ navigation }) => {
       capacity: parseInt(capacity) || 100,
       rating: 4.5,
       goingCount: 0,
-      image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800",
+      image: selectedImage ? selectedImage.uri : "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800",
       going: false,
       saved: false,
     };
@@ -57,7 +130,7 @@ const CreateEventScreen = ({ navigation }) => {
     // Reset form
     setTitle("");
     setLocation("");
-    setDate("");
+    setDate(new Date());
     setDescription("");
     setOrganizer("");
     setCategory("Technology");
@@ -65,7 +138,7 @@ const CreateEventScreen = ({ navigation }) => {
     setDuration("2 hours");
     setCapacity("100");
 
-    navigation.navigate("Home");
+    navigation.navigate("HomeTabs");
   };
 
   return (
@@ -114,13 +187,22 @@ const CreateEventScreen = ({ navigation }) => {
 
         <View style={styles.section}>
           <Text style={styles.label}>Date/Time *</Text>
-          <TextInput
-            placeholder="e.g., Saturday, 10:00 AM"
-            style={styles.input}
-            value={date}
-            onChangeText={setDate}
-            placeholderTextColor="#999"
-          />
+          <TouchableOpacity style={styles.dateInput} onPress={showDatepicker}>
+            <Text style={styles.dateText}>
+              {formatDate(date)}
+            </Text>
+            <Text style={styles.dateIcon}>📅</Text>
+          </TouchableOpacity>
+          {/* {Platform.OS === 'ios' && showDatePicker && (
+            <DateTimePicker
+              testID="dateTimePicker"
+              value={date}
+              mode="datetime"
+              display="spinner"
+              onChange={onDateChange}
+              minimumDate={new Date()}
+            />
+          )} */}
         </View>
 
         <View style={styles.section}>
@@ -135,6 +217,26 @@ const CreateEventScreen = ({ navigation }) => {
             placeholderTextColor="#999"
             textAlignVertical="top"
           />
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.label}>Event Image</Text>
+          <TouchableOpacity style={styles.imageUploadContainer} onPress={selectImage}>
+            {selectedImage ? (
+              <View style={styles.imagePreviewContainer}>
+                <Image source={selectedImage} style={styles.imagePreview} />
+                <TouchableOpacity style={styles.removeImageButton} onPress={removeImage}>
+                  <Text style={styles.removeImageText}>✕</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.uploadPlaceholder}>
+                {/* <Text style={styles.uploadIcon}>📷</Text> */}
+                <Text style={styles.uploadText}>Tap to add event image</Text>
+                <Text style={styles.uploadSubtext}>JPG, PNG up to 10MB</Text>
+              </View>
+            )}
+          </TouchableOpacity>
         </View>
 
         <View style={styles.rowContainer}>
@@ -374,6 +476,94 @@ const styles = StyleSheet.create({
     color: "#666",
     fontSize: 16,
     fontWeight: "700",
+  },
+
+  imageUploadContainer: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: "#e0e0e0",
+    borderStyle: "dashed",
+    minHeight: 120,
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 1,
+  },
+
+  uploadPlaceholder: {
+    alignItems: "center",
+    paddingVertical: 20,
+  },
+
+  uploadIcon: {
+    fontSize: 40,
+    marginBottom: 8,
+  },
+
+  uploadText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#007AFF",
+    marginBottom: 4,
+  },
+
+  uploadSubtext: {
+    fontSize: 12,
+    color: "#999",
+  },
+
+  imagePreviewContainer: {
+    width: "100%",
+    height: 200,
+    position: "relative",
+  },
+
+  imagePreview: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 10,
+  },
+
+  removeImageButton: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    borderRadius: 15,
+    width: 30,
+    height: 30,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  removeImageText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+
+  dateInput: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#e0e0e0",
+    elevation: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  dateText: {
+    fontSize: 14,
+    color: "#000",
+    flex: 1,
+  },
+
+  dateIcon: {
+    fontSize: 16,
+    color: "#007AFF",
   },
 });
 

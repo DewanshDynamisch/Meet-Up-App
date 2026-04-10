@@ -7,12 +7,15 @@ import {
   TouchableOpacity,
   TextInput,
   FlatList,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { EventContext } from "../context/EventContext";
 
 const MessagesScreen = () => {
-  const { messages } = useContext(EventContext);
+  const { messages, sendMessage, user } = useContext(EventContext);
   const [searchQuery, setSearchQuery] = useState("");
+  const [newMessage, setNewMessage] = useState("");
 
   const formatTime = (timestamp) => {
     const now = Date.now();
@@ -49,8 +52,18 @@ const MessagesScreen = () => {
     </TouchableOpacity>
   );
 
+  const handleSend = async () => {
+    if (!newMessage.trim()) return;
+    await sendMessage(newMessage.trim(), user.name || user.username || "You");
+    setNewMessage("");
+  };
+
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+    >
       <Text style={styles.header}>Messages</Text>
 
       {/* Search Bar */}
@@ -70,7 +83,8 @@ const MessagesScreen = () => {
           data={filteredMessages}
           renderItem={renderConversation}
           keyExtractor={(item) => item.id.toString()}
-          scrollEnabled={false}
+          style={styles.conversationsList}
+          contentContainerStyle={styles.conversationsContent}
         />
       ) : (
         <View style={styles.emptyState}>
@@ -78,7 +92,24 @@ const MessagesScreen = () => {
           <Text style={styles.emptyText}>Start a conversation</Text>
         </View>
       )}
-    </View>
+
+      {/* Floating Compose Container */}
+      <View style={styles.floatingComposeContainer}>
+        <View style={styles.composeContainer}>
+          <TextInput
+            style={styles.composeInput}
+            placeholder="Type a message..."
+            placeholderTextColor="#999"
+            value={newMessage}
+            onChangeText={setNewMessage}
+            multiline
+          />
+          <TouchableOpacity style={styles.sendButton} onPress={handleSend}>
+            <Text style={styles.sendButtonText}>Send</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -86,7 +117,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8f8f8",
-    paddingHorizontal: 0,
   },
 
   header: {
@@ -114,6 +144,14 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 14,
     color: "#000",
+  },
+
+  conversationsList: {
+    flex: 1,
+  },
+
+  conversationsContent: {
+    paddingBottom: 100, // Space for floating compose container
   },
 
   conversationItem: {
@@ -172,10 +210,59 @@ const styles = StyleSheet.create({
     backgroundColor: "#7c5cff",
   },
 
+  floatingComposeContainer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#f8f8f8",
+    paddingBottom: Platform.OS === "ios" ? 20 : 0, // Safe area for iOS
+  },
+
+  composeContainer: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    backgroundColor: "#fff",
+    margin: 16,
+    borderRadius: 16,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+
+  composeInput: {
+    flex: 1,
+    minHeight: 40,
+    maxHeight: 100,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    fontSize: 14,
+    color: "#000",
+  },
+
+  sendButton: {
+    backgroundColor: "#4B7DFF",
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    margin: 8,
+  },
+
+  sendButtonText: {
+    color: "#fff",
+    fontWeight: "700",
+  },
+
   emptyState: {
     justifyContent: "center",
     alignItems: "center",
     paddingTop: 120,
+    flex: 1,
   },
 
   emptyIcon: {

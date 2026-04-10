@@ -1,0 +1,99 @@
+{
+  "users": [
+    {
+      "name": "Dewansh",
+      "email": "dc@gmail.com",
+      "password": "Dc@123",
+      "location": "",
+      "bio": "",
+      "notifications": [
+        {
+          "id": "1775824052539",
+          "message": "Welcome to MeetupApp!",
+          "icon": "🎉",
+          "timestamp": 1775824052539
+        }
+      ],
+      "messages": [
+        {
+          "id": "1775824461308",
+          "name": "Dewansh",
+          "lastMessage": "hello all",
+          "timestamp": 1775824461308,
+          "unread": true
+        },
+        {
+          "id": "1775824052539",
+          "name": "Meetup Team",
+          "lastMessage": "Thanks for registering! Start exploring events.",
+          "timestamp": 1775824052539,
+          "unread": true
+        }
+      ],
+      "joinedEvents": [
+        "1775824441182",
+        "1775825654665"
+      ],
+      "savedEvents": [],
+      "_id": "1775824052539",
+      "id": "1775824052539"
+    }
+  ],
+  "events": [
+    {
+      "title": "event dc",
+      "location": "pune",
+      "date": "100",
+      "description": "fr",
+      "organizer": "me",
+      "category": "Technology",
+      "price": "Free",
+      "duration": "2 hours",
+      "capacity": 100,
+      "image": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800",
+      "rating": 4.5,
+      "goingCount": 1,
+      "joinedUsers": [
+        "1775824052539"
+      ],
+      "_id": "1775824441182",
+      "id": "1775824441182"
+    },
+    {
+      "title": "japan school ",
+      "location": "Tokyo ",
+      "date": "10",
+      "description": "ee",
+      "organizer": "dewansh ",
+      "category": "Technology",
+      "price": "Free",
+      "duration": "2 hours",
+      "capacity": 100,
+      "image": "file:///data/user/0/com.meetupapp/cache/rn_image_picker_lib_temp_7c3398b1-b709-4589-969b-a73f5960f553.jpg",
+      "rating": 4.5,
+      "goingCount": 1,
+      "joinedUsers": [
+        "1775824052539"
+      ],
+      "_id": "1775825654665",
+      "id": "1775825654666"
+    },
+    {
+      "title": "new",
+      "location": "pune",
+      "date": "Saturday, April 25, 2026 at 7:06 PM",
+      "description": "ee",
+      "organizer": "me",
+      "category": "Technology",
+      "price": "Free",
+      "duration": "2 hours",
+      "capacity": 100,
+      "image": "file:///data/user/0/com.meetupapp/cache/rn_image_picker_lib_temp_9a616ca1-f521-4143-896e-6fdbe38c1fd3.jpg",
+      "rating": 4.5,
+      "goingCount": 0,
+      "joinedUsers": [],
+      "_id": "1775828234779",
+      "id": "1775828234779"
+    }
+  ]
+}
